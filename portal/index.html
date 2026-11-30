@@ -24,7 +24,8 @@ function frontLink(path, text){
   return '<a class="st-go" href="' + path + (path.indexOf('?') < 0 ? '?' : '&') + 'cb=' + Date.now() + '" target="_blank" rel="noopener">' + text + '</a>';
 }
 const AKEY = 'lspd_acct';
-const RANKS = ['CADET', 'POI', 'POII', 'POIII', 'POIII+1'];
+const RANKS = ['CADET', 'POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'DCOP', 'ACOP', 'COP'];
+const JOIN_RANKS = ['CADET', 'POI'];
 
 var auth = null;
 var me = null;
@@ -1189,7 +1190,7 @@ document.addEventListener('keydown', function(e){
 var promoData = null;
 var promoFilter = 'all';
 var promoRankInfo = null;
-var PROMO_RANKS = ['CADET', 'POI', 'POII', 'POIII', 'POIII+1'];
+var PROMO_RANKS = ['POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'DCOP', 'ACOP', 'COP'];
 var PROMO_TYPE_TEXT = { promotion: '晋升', exam: '考试', training: '培训' };
 var PROMO_ST_TEXT = { pending: '待审批', reviewing: '审阅中', accepted: '已通过', rejected: '已驳回' };
 
@@ -1242,7 +1243,7 @@ async function promoProfileLoad(){
     tip.textContent = d.msg;
     tip.style.display = '';
   } else if (d.maxed) {
-    tip.textContent = '你已是最高薪酬等级 POIII+1，只能提交培训申请';
+    tip.textContent = '你已是最高薪酬等级，只能提交培训申请';
     tip.style.display = '';
   } else {
     tip.style.display = 'none';
@@ -1618,7 +1619,7 @@ function renderDetail(r, mainTr){
     if (r.rank) {
       html += '<div class="rank-done">已给予 <b>' + esc(r.rank) + '</b>' + (r.rankAt ? '<span class="dim">（' + fmtTime(r.rankAt) + '）</span>' : '') + '</div>';
     } else {
-      html += '<div class="rank-picks">' + RANKS.map(function (k) {
+      html += '<div class="rank-picks">' + JOIN_RANKS.map(function (k) {
         return '<button class="rank-pick" type="button" data-rank="' + esc(k) + '">' + esc(k) + '</button>';
       }).join('') + '</div>';
       html += '<button class="rank-btn" type="button" data-rank-submit="1" disabled>确认录用</button>';
