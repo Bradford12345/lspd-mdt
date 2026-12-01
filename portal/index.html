@@ -1376,6 +1376,14 @@ function promoRender(){
     } else {
       op.textContent = r.note || '—';
     }
+    if (canAll && (r.reason || r.evidence)) {
+      var det = document.createElement('button');
+      det.type = 'button';
+      det.className = 'rm-btn';
+      det.textContent = '详情';
+      det.addEventListener('click', function(){ promoDetailOpen(r); });
+      op.appendChild(det);
+    }
     tr.appendChild(op);
     tb.appendChild(tr);
   });
@@ -1395,11 +1403,30 @@ function promoDecideOpen(r, decision){
   } else {
     body += '<div class="nw-field"><label>驳回原因</label><textarea id="pd-note" rows="3" placeholder="会写进通知邮件，至少 4 字"></textarea></div>';
   }
-  body += '<div style="font-size:12px;color:#555555;margin-top:12px;line-height:1.9;white-space:pre-wrap">' + esc(r.reason || '') + '</div>';
+  body += '<div style="font-size:12px;color:#555555;margin-top:12px;line-height:1.9;white-space:pre-wrap">' + promoEvHtml(r.reason || '') + '</div>';
+  if (r.evidence) body += '<div class="nw-field" style="margin-top:10px"><label>补充材料</label><div style="font-size:12px;line-height:1.9;white-space:pre-wrap">' + promoEvHtml(r.evidence) + '</div></div>';
   rstModalOpen(decision === 'accept' ? '通过' : '驳回', r.name || '', body,
     '<div class="h"></div><button type="button" class="ie-btn ghost" id="pd-cancel">取消</button><button type="button" class="ie-btn" id="pd-ok">' + (decision === 'accept' ? '确认通过' : '确认驳回') + '</button>');
   $('pd-cancel').addEventListener('click', rstModalClose);
   $('pd-ok').addEventListener('click', function(){ promoDecide(r, decision); });
+}
+
+function promoEvHtml(t){
+  return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+function promoDetailOpen(r){
+  var body = '<div class="nw-field"><label>申请人</label><div style="font-size:13px;font-weight:700">' + esc(r.name || '') + '</div>'
+    + (r.email ? '<div style="font-size:12px;color:#555555;margin-top:3px">' + esc(r.email) + '</div>' : '')
+    + (r.rankNow || r.rankWant ? '<div style="font-size:12px;color:#555555;margin-top:3px">' + esc((r.rankNow || '') + (r.rankWant ? ' → ' + r.rankWant : '')) + '</div>' : '')
+    + '</div>';
+  if (r.reason) body += '<div class="nw-field"><label>申请理由</label><div style="font-size:12px;line-height:1.9;white-space:pre-wrap">' + promoEvHtml(r.reason) + '</div></div>';
+  if (r.evidence) body += '<div class="nw-field"><label>补充材料</label><div style="font-size:12px;line-height:1.9;white-space:pre-wrap">' + promoEvHtml(r.evidence) + '</div></div>';
+  if (!r.reason && !r.evidence) body += '<div style="font-size:12px;color:#555555">这条申请没有填写理由或补充材料</div>';
+  if (r.note) body += '<div class="nw-field"><label>审批批注</label><div style="font-size:12px;line-height:1.9">' + esc(r.note) + '</div></div>';
+  rstModalOpen('申请详情', PROMO_TYPE_TEXT[r.type] || '晋升', body,
+    '<div class="h"></div><button type="button" class="ie-btn" id="pd-d-ok">关闭</button>');
+  $('pd-d-ok').addEventListener('click', rstModalClose);
 }
 
 async function promoDecide(r, decision){
