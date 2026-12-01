@@ -87,13 +87,13 @@ async function settleAuth(){
       var u = d && d.session && d.session.user;
       if (d && d.session && u && !u.is_anonymous) return true;
     } catch (e) { }
-    await new Promise(function(r){ setTimeout(r, 250); });
+    await new Promise(function(r){ setTimeout(r, 120); });
   }
   return false;
 }
 
 async function getAccessToken(){
-  for (var i = 0; i < 12; i++){
+  for (var i = 0; i < 8; i++){
     try {
       var t = await auth.getAccessToken();
       if (typeof t === 'string' && t) return t;
@@ -107,7 +107,7 @@ async function getAccessToken(){
         if (c && c.access_token) return c.access_token;
       }
     } catch (e) { }
-    await new Promise(function(r){ setTimeout(r, 350); });
+    await new Promise(function(r){ setTimeout(r, 150); });
   }
   return '';
 }
@@ -125,9 +125,32 @@ function clearAccount(){
   try { localStorage.removeItem(AKEY); } catch (e) { }
 }
 
+function whoCacheKey(){
+  return 'who_' + ENV;
+}
+
+function whoCacheGet(){
+  try {
+    var raw = sessionStorage.getItem(whoCacheKey());
+    if (!raw) return null;
+    var c = JSON.parse(raw);
+    if (!c || !c.v || Date.now() - c.t > 300000) return null;
+    return c.v;
+  } catch (e) { return null; }
+}
+
+function whoCacheSet(v){
+  try { sessionStorage.setItem(whoCacheKey(), JSON.stringify({ t: Date.now(), v: v })); } catch (e) { }
+}
+
+function whoCacheClear(){
+  try { sessionStorage.removeItem(whoCacheKey()); } catch (e) { }
+}
+
 async function logout(e){
   if (e) e.preventDefault();
   try { await auth.signOut(); } catch (e2) { }
+  whoCacheClear();
   clearAccount();
   location.href = '/account/?out=1&next=/portal/';
 }
@@ -157,6 +180,7 @@ async function api(action, body){
   });
   var data = await res.json();
   if (data && data.code === 401){
+    whoCacheClear();
     clearAccount();
     location.href = '/account/?next=/portal/';
     throw new Error('登录已失效');
@@ -1646,7 +1670,7 @@ function renderDetail(r, mainTr){
     if (r.rank) {
       html += '<div class="rank-done">已给予 <b>' + esc(r.rank) + '</b>' + (r.rankAt ? '<span class="dim">（' + fmtTime(r.rankAt) + '）</span>' : '') + '</div>';
     } else {
-      var rankPool = r.type === 'transfer' ? RANKS : JOIN_RANKS;
+      var rankPool = (r.type === 'transfer' || isTransfer(r)) ? RANKS : JOIN_RANKS;
       html += '<div class="rank-picks">' + rankPool.map(function (k) {
         return '<button class="rank-pick" type="button" data-rank="' + esc(k) + '">' + esc(k) + '</button>';
       }).join('') + '</div>';
@@ -4434,15 +4458,18 @@ async function init(){
 
   var pUser = auth.getUserInfo().then(function (u) { if (u) saveAccount(u); }).catch(function () { });
 
-  var who = null;
-  try {
-    var res = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'whoami', access_token: accessToken })
-    });
-    who = await res.json();
-  } catch (e) { who = null; }
+  var who = whoCacheGet();
+  if (!who){
+    try {
+      var res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'whoami', access_token: accessToken })
+      });
+      who = await res.json();
+    } catch (e) { who = null; }
+    if (who && who.code === 0) whoCacheSet(who);
+  }
 
   if (!who || who.code !== 0) {
     clearAccount();
