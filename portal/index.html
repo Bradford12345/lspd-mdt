@@ -1619,7 +1619,8 @@ function renderDetail(r, mainTr){
     if (r.rank) {
       html += '<div class="rank-done">已给予 <b>' + esc(r.rank) + '</b>' + (r.rankAt ? '<span class="dim">（' + fmtTime(r.rankAt) + '）</span>' : '') + '</div>';
     } else {
-      html += '<div class="rank-picks">' + JOIN_RANKS.map(function (k) {
+      var rankPool = r.type === 'transfer' ? RANKS : JOIN_RANKS;
+      html += '<div class="rank-picks">' + rankPool.map(function (k) {
         return '<button class="rank-pick" type="button" data-rank="' + esc(k) + '">' + esc(k) + '</button>';
       }).join('') + '</div>';
       html += '<button class="rank-btn" type="button" data-rank-submit="1" disabled>确认录用</button>';
