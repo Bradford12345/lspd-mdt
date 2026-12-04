@@ -24,7 +24,7 @@ function frontLink(path, text){
   return '<a class="st-go" href="' + path + (path.indexOf('?') < 0 ? '?' : '&') + 'cb=' + Date.now() + '" target="_blank" rel="noopener">' + text + '</a>';
 }
 const AKEY = 'lspd_acct';
-const RANKS = ['CADET', 'POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'DCOP', 'ACOP', 'COP'];
+const RANKS = ['CADET', 'POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Det.I', 'Det.II', 'Det.III', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'DCOP', 'ACOP', 'COP'];
 const JOIN_RANKS = ['CADET', 'POI'];
 
 var auth = null;
@@ -1214,7 +1214,7 @@ document.addEventListener('keydown', function(e){
 var promoData = null;
 var promoFilter = 'all';
 var promoRankInfo = null;
-var PROMO_RANKS = ['POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'DCOP', 'ACOP', 'COP'];
+var PROMO_RANKS = ['POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Det.I', 'Det.II', 'Det.III', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'DCOP', 'ACOP', 'COP'];
 var PROMO_TYPE_TEXT = { promotion: '晋升', exam: '考试', training: '培训' };
 var PROMO_ST_TEXT = { pending: '待审批', reviewing: '审阅中', accepted: '已通过', rejected: '已驳回' };
 
