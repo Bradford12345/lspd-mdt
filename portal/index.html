@@ -24,8 +24,9 @@ function frontLink(path, text){
   return '<a class="st-go" href="' + path + (path.indexOf('?') < 0 ? '?' : '&') + 'cb=' + Date.now() + '" target="_blank" rel="noopener">' + text + '</a>';
 }
 const AKEY = 'lspd_acct';
-const RANKS = ['CADET', 'POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Det.I', 'Det.II', 'Det.III', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'CMDR', 'DCOP', 'ACOP', 'COP'];
-const JOIN_RANKS = ['CADET', 'POI'];
+const RANKS = ['POI', 'POII', 'POIII', 'POIII+1', 'Sgt.I', 'Det.I', 'Det.II', 'Det.III', 'Sgt.II', 'Lt.I', 'Lt.II', 'Capt.I', 'Capt.II', 'Capt.III', 'CMDR', 'DCOP', 'ACOP', 'COP', 'CADET'];
+const JOIN_RANKS = ['POI', 'CADET'];
+const TRANSFER_RANKS = ['POI', 'POII', 'POIII', 'CADET'];
 
 var auth = null;
 var me = null;
@@ -1685,7 +1686,7 @@ function renderDetail(r, mainTr){
     if (r.rank) {
       html += '<div class="rank-done">已给予 <b>' + esc(r.rank) + '</b>' + (r.rankAt ? '<span class="dim">（' + fmtTime(r.rankAt) + '）</span>' : '') + '</div>';
     } else {
-      var rankPool = (r.type === 'transfer' || isTransfer(r)) ? RANKS : JOIN_RANKS;
+      var rankPool = (r.type === 'transfer' || isTransfer(r)) ? TRANSFER_RANKS : JOIN_RANKS;
       html += '<div class="rank-picks">' + rankPool.map(function (k) {
         return '<button class="rank-pick" type="button" data-rank="' + esc(k) + '">' + esc(k) + '</button>';
       }).join('') + '</div>';
