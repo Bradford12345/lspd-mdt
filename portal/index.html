@@ -3860,7 +3860,7 @@ function rstRender(){
   var list = rstVisible();
   var total = (rstData.records || []).length;
   var canEd = rstCanEdit();
-  $('rst-sum').textContent = '飞书多维表格共 ' + total + ' 条警员记录'
+  $('rst-sum').textContent = '警员名单共 ' + total + ' 条记录'
     + (list.length !== total ? '，当前筛出 ' + list.length + ' 条' : '')
     + (canEd ? '，可以直接在下面增删改' : '，当前身份只读');
   $('rst-cnt').textContent = list.length + ' / ' + total;
@@ -3983,7 +3983,7 @@ function rstModalClose(){
 }
 
 function rstFormHtml(cells){
-  var h = '<div class="ie-hint">这些字段直接来自飞书多维表格的列结构。你在飞书里加一列、改个列名，这里刷新一下就会跟着变。主字段是必填，其余可以留空。</div>';
+  var h = '<div class="ie-hint">这些字段就是名单的固定列。主字段是必填，其余可以留空。</div>';
   rstWritable().forEach(function(f){
     var v = cells[f.name];
     h += '<div class="ie-f grow"' + (/知悉/.test(f.name) ? ' data-ackf="1"' : '') + ' style="margin-bottom:12px"><label>' + esc(f.name) + (f.primary ? ' *' : '') + '</label>';
@@ -4097,7 +4097,7 @@ function rstFormOpen(rid, isNew){
   }
   var title = isNew ? '新增警员' : ('编辑 · ' + String(rstDraft.cells[pn] || '未命名'));
   rstModalOpen(isNew ? '新增' : '编辑', title, rstFormHtml(rstDraft.cells),
-    '<div class="h">点保存会立刻写回飞书多维表格，手机上打开飞书看到的也是同一份。</div>'
+    '<div class="h">点保存会立刻写入网站名单，公示页和其他模块随即生效。</div>'
     + '<button type="button" class="ie-btn ghost" id="rst-cancel">取消</button>'
     + '<button type="button" class="ie-btn" id="rst-ok">保存</button>');
   rstBindAck();
@@ -4112,7 +4112,7 @@ async function rstSave(){
   if (pn && !pv) { showToast('「' + pn + '」是主字段，不能为空'); return; }
   var ef = rstData && rstData.emailField;
   rstBusy = true;
-  rstStatus('正在写入飞书…');
+  rstStatus('正在保存名单…');
   try {
     var body = rstDraft.id ? { id: rstDraft.id, cells: cells } : { cells: cells };
     var r = await api(rstDraft.id ? 'rosterUpdate' : 'rosterAdd', body);
@@ -4124,7 +4124,7 @@ async function rstSave(){
     }
     rstModalClose();
     rstBusy = false;
-    rstAlert('已写入飞书多维表格' + (ef && !String(cells[ef] || '').trim() ? '。这条没填邮箱，暂时关联不到申请记录' : ''), true);
+    rstAlert('已保存到警员名单' + (ef && !String(cells[ef] || '').trim() ? '。这条没填邮箱，暂时关联不到申请记录' : ''), true);
     setTimeout(function(){ rstAlert(''); }, 3200);
     await rstLoad(true);
     return;
@@ -4238,7 +4238,7 @@ function rstDelOpen(rid){
   var email = r.email || (ef ? String(r.cells[ef] || '').trim().toLowerCase() : '');
   rstDelId = rid;
   rstModalOpen('危险', '删除警员 · ' + who,
-    '<div class="rst-warn">确定要删除「' + esc(who) + '」吗？这会真的从飞书多维表格里删掉这条记录，手机上打开飞书也看不到了，网站这边没法撤销。</div>'
+    '<div class="rst-warn">确定要删除「' + esc(who) + '」吗？这会真的从警员名单里删掉这条记录，网站这边没法撤销。</div>'
     + '<div class="ie-f grow" style="margin:14px 0 8px"><label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer"><input type="checkbox" id="del-mail-on" checked style="width:16px;height:16px">同时发送行政解雇通知</label></div>'
     + '<div class="ie-hint">收件邮箱：' + esc(email || '这条记录没填邮箱') + '。取消勾选就只删记录，不发信。</div>',
     '<div class="h">只想停职，别删记录，用「处分」改状态。</div>'
@@ -4264,7 +4264,7 @@ async function rstDoDelete(){
     rstModalClose();
     rstBusy = false;
     var tip = r.mail === 'sent' ? '已删除，行政解雇通知已发出'
-      : (r.mail === 'queued' ? '已删除，通知已进待发队列' : '已从飞书多维表格里删除');
+      : (r.mail === 'queued' ? '已删除，通知已进待发队列' : '已从警员名单里删除');
     rstAlert(tip, true);
     setTimeout(function(){ rstAlert(''); }, 3200);
     await rstLoad(true);
@@ -4288,7 +4288,7 @@ async function rstAppsOpen(rid){
     rstModalOpen('申请', '关联申请 · ' + who,
       '<div class="rst-warn">这条记录没有邮箱，没法跟入职 / 调转申请对上。<br>'
       + (ef ? '把「' + esc(ef) + '」列填上他注册本站用的邮箱，再点一次「申请」就能看到记录。'
-            : '这张多维表格里还没有「邮箱」列 —— 去飞书加一列叫「邮箱」的文本列就行，网站会自动认这一列。')
+            : '名单里还没有「邮箱」列 —— 给这条记录补上「邮箱」字段就行，网站会自动认这一列。')
       + '</div>',
       '<div class="h"></div>' + closeBtn);
     return;
@@ -4340,7 +4340,7 @@ async function rstLoad(force){
   if (rstBusy) return;
   var box = $('rst-list');
   rstBusy = true;
-  if (!rstData && box) box.innerHTML = '<div class="ie-empty">正在读取飞书多维表格…</div>';
+  if (!rstData && box) box.innerHTML = '<div class="ie-empty">正在读取警员名单…</div>';
   rstStatus('载入中…');
   try {
     var r = await api('rosterGet', {});
@@ -4349,8 +4349,8 @@ async function rstLoad(force){
       $('rst-sum').textContent = '警员名单还没接通';
       $('rst-bar').style.display = 'none';
       $('rst-fs').style.display = 'none';
-      box.innerHTML = '<div class="ie-empty">飞书多维表格还没配置</div>';
-      rstAlert('还差配置这一步：adminQuiz 云函数里缺少环境变量 <b>' + esc((r.miss || []).join('、')) + '</b>，把飞书自建应用的凭证和表格地址填进去、重新部署一次就通了。', false);
+      box.innerHTML = '<div class="ie-empty">警员名单还没初始化</div>';
+      rstAlert('警员名单数据缺失：' + esc((r.miss || []).join('、') || '请检查云存储 admin/roster.json') + '。', false);
       rstStatus('');
       rstBusy = false;
       return;
@@ -4363,7 +4363,7 @@ async function rstLoad(force){
     }
     rstData = r;
     if (r.emailField) rstAlert('');
-    else rstAlert('这张多维表格里没有「邮箱」列，警员和入职 / 调转申请对不上。去飞书加一列文本列、名字叫「邮箱」，回来点「重新载入」就行。', false);
+    else rstAlert('名单里没有「邮箱」字段，警员和入职 / 调转申请对不上。给名单补上「邮箱」字段，回来点「重新载入」就行。', false);
     $('rst-bar').style.display = '';
     rstRender();
     rstStatus('已同步 ' + nowStr());
@@ -4413,7 +4413,7 @@ function rstInitEvents(){
 var PT_ITEMS = [
   { v: 'memo', t: '内部备忘录', cap: '', d: '局长与指挥层下发的重要事项；标注「弹窗提醒」的每次进站都会弹出，须逐条确认' },
   { v: 'bulletin', t: '内部公告', cap: '', d: '晋升、表彰、处罚等警局内部通告，按类别归档' },
-  { v: 'roster', t: '警员名单', cap: 'rosterView', d: '与飞书多维表格打通的警员名单，可增删改，点「申请」看他的入职与调转记录' },
+  { v: 'roster', t: '警员名单', cap: 'rosterView', d: '网站内的警员名单，可增删改，点「申请」看他的入职与调转记录' },
   { v: 'records', t: '申请与批阅', cap: 'viewRecords', d: '入职与调转问卷记录、开放题批阅、授予薪酬等级' },
   { v: 'promo', t: '晋升与培训', cap: '', d: '等级自动带出只能升一级，POI 升 POII 走考试预约；有审批权的可在这里通过或驳回，通过后自动改薪酬等级并发通知' },
   { v: 'bank', t: '题库管理', cap: 'bankView', d: '调转测验题库、选项池与历史版本回滚' },
