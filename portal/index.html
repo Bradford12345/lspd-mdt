@@ -4596,9 +4596,7 @@ async function init(){
   bullInitEvents();
   rstInitEvents();
   promoInitEvents();
-  var _want = new URLSearchParams(location.search).get('v') || '';
-  var _ok = PT_ITEMS.filter(ptAllow).some(function(it){ return it.v === _want; });
-  setView(_ok ? _want : 'memo');
+  setView('memo');
 }
 
 init();</script><script src="/assets/js/site-search.js?v=1"></script></body></html>
