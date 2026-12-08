@@ -2845,7 +2845,6 @@ async function loadRoles(){
     roleAll = d.roles || [];
     groupAll = d.groups || [];
     var c = d.counts || {};
-    $('rf-all').textContent = c.all || 0;
     renderFilterTabs(c);
     $('role-pick').innerHTML = groupAll.map(function(g){
       return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>';
@@ -2865,7 +2864,7 @@ function renderFilterTabs(c) {
   if (keep !== 'all' && keep !== 'none' && !findGroupById(keep)) keep = 'all';
   roleFilter = keep;
   box.innerHTML = '<button type="button" class="rf' + (keep === 'all' ? ' on' : '')
-    + '" data-f="all">全部 <b>' + (c.all || 0) + '</b></button>'
+    + '" data-f="all">全部 <b id="rf-all">' + (c.all || 0) + '</b></button>'
     + groupAll.map(function(g){
         return '<button type="button" class="rf' + (keep === g.id ? ' on' : '')
           + '" data-f="' + esc(g.id) + '">' + esc(g.name) + ' <b>' + ((c[g.id] || 0)) + '</b></button>';
