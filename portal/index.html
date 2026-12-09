@@ -3878,6 +3878,10 @@ function rstRender(){
   function byName(a, b) { return String(a.cells[pn] || '').localeCompare(String(b.cells[pn] || ''), 'zh'); }
   function rankCmp(a, b) {
     if (!sf) return 0;
+    var va = String(a.cells[sf.name] === null || a.cells[sf.name] === undefined ? '' : a.cells[sf.name]).trim().toUpperCase();
+    var vb = String(b.cells[sf.name] === null || b.cells[sf.name] === undefined ? '' : b.cells[sf.name]).trim().toUpperCase();
+    if (va === 'CADET' && vb !== 'CADET') return 1;
+    if (vb === 'CADET' && va !== 'CADET') return -1;
     var ia = optIdx(sf, a.cells[sf.name]), ib = optIdx(sf, b.cells[sf.name]);
     if (ia < 0 && ib < 0) return 0;
     if (ia < 0) return 1;
